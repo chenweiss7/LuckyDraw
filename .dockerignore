@@ -1,0 +1,9 @@
+**
+!api/
+!api/**
+!tests/
+!tests/**
+**/bin
+**/obj
+**/*.db
+**/.env

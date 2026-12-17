@@ -1,0 +1,40 @@
+name: luckydrawdemo
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: lucky
+      POSTGRES_DB: lucky
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Run Start.cmd or create .env}
+    volumes:
+      - games:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lucky -d lucky"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+  api:
+    image: luckydraw-api:demo
+    build: .
+    ports:
+      - "127.0.0.1:5051:8080"
+      - "127.0.0.1:5052:8081"
+    environment:
+      ConnectionStrings__Game: "Host=postgres;Database=lucky;Username=lucky;Password=${DB_PASSWORD}"
+      Redis: "redis:6379,abortConnect=false,connectRetry=0,connectTimeout=700,asyncTimeout=700"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+  verify:
+    profiles: ["test"]
+    image: python:3.12-alpine
+    volumes:
+      - ./verify.py:/verify.py:ro
+    command: ["python", "/verify.py"]
+volumes:
+  games:

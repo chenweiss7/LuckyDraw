@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucky Draw • Number game</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 5%,#202046,transparent 55%),#0c0d1b;color:#fff;font:15px Arial,sans-serif;min-height:100vh}
+main{width:min(1100px,93%);margin:auto;padding:26px 0}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1.3px;display:flex;align-items:center;gap:10px}.logo i{color:#15132b;background:#bdff74;border-radius:13px;transform:rotate(-10deg);width:39px;text-align:center;line-height:39px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;font-weight:bold}button:focus-visible{outline:3px solid white;outline-offset:4px}
+.small{border:1px solid #ffffff26;background:#ffffff06;padding:10px 15px;border-radius:24px;font-size:13px}.small:hover{background:#ffffff16}
+.layout{display:grid;grid-template-columns:1.75fr 1fr;gap:22px;margin:30px 0 16px}section,aside,dialog{border-radius:26px;background:#17182d;border:1px solid #ffffff14;overflow:hidden}
+.hero{position:relative;isolation:isolate;background:radial-gradient(circle at 74% 45%,#9874ff,#4424a0 39%,#281957 85%);padding:42px 5%;min-height:279px;display:flex;align-items:center}
+.hero:before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(#ffffff46 1px,transparent 1.5px) 0 0 / 24px 24px;mask-image:linear-gradient(90deg,transparent,#000)}
+.copy{width:55%;z-index:2}small{color:#b0b1cc;font-size:12px}label,.tag{font-size:11px;letter-spacing:1.7px;font-weight:800;text-transform:uppercase}.tag{color:#cbffa0}h1{font-size:clamp(34px,4vw,55px);letter-spacing:-2px;line-height:1;margin:16px 0}p{margin:0;color:#ddd8f9;line-height:1.5}
+.orbit{position:absolute;right:4%;width:41%;aspect-ratio:1;display:grid;place-items:center}
+.orbit:before,.orbit:after{content:"";position:absolute;width:116%;height:46%;border:1px solid #ffffff63;border-radius:50%;transform:rotate(-32deg);z-index:-1}.orbit:after{transform:rotate(33deg);width:105%;height:54%}
+.star{position:absolute;color:#ebff9a;font-size:32px;top:12%;right:10%;text-shadow:0 0 16px #fff9aa}.star:last-child{top:75%;left:7%;font-size:20px}
+.ball{border-radius:50%;aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(ellipse at 30% 17%,#fff9 1%,transparent 21%),radial-gradient(circle at 39% 29%,var(--c,#fff68c) 19%,var(--m,#ffb514) 62%,var(--d,#cb5200) 82%);box-shadow:inset -3px -4px 7px #14003540,inset 2px 2px 3px #fff8,0 9px 12px #09032266;padding:0}
+.ball b{background:#fffef5;color:#17122f;border-radius:50%;width:61%;aspect-ratio:1;display:grid;place-items:center;font-weight:900;box-shadow:inset 1px 2px 4px #32173638}
+#orb{width:67%;font-size:clamp(38px,6vw,86px);transform:rotate(12deg);box-shadow:inset -10px -14px 17px #a42a003b,inset 4px 4px 8px #fff9,0 26px 26px #15034e88}
+#orb.spinning{animation:roll .38s linear infinite}@keyframes roll{50%{transform:translateY(-16px) rotate(192deg)}100%{transform:rotate(372deg)}}
+.panel,aside{padding:28px}h2{font-size:19px;letter-spacing:-.5px;margin:0}.choices{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;gap:20px 10px;margin:24px 0 30px}
+.choices button{width:min(76px,100%);font-size:21px;transition:transform .2s}
+.choices button:hover{transform:translateY(-4px)}.choices [aria-pressed=true]{outline:3px solid #bdff74;outline-offset:5px;transform:translateY(-3px)}
+.ball:nth-child(5n+1){--c:#ffc9d9;--m:#ff577a;--d:#af184a}.ball:nth-child(5n+2){--c:#baf7ff;--m:#43baff;--d:#1662c3}.ball:nth-child(5n+4){--c:#ceffce;--m:#45e7a2;--d:#06876b}.ball:nth-child(5n){--c:#f2daff;--m:#b283ff;--d:#7836ce}
+#orb{--c:#fff68c;--m:#ffb514;--d:#cb5200}
+.primary{background:#bdff74;color:#171d25;border-radius:16px;width:100%;padding:18px;font-size:18px}.primary:hover{background:#d5ffa6}button:disabled{cursor:wait}
+#lucky{background:none;color:#c3afff;font-size:14px}#points{font-size:46px;letter-spacing:-2px;margin:12px 0;color:#bdff74;font-weight:900}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0 28px;border-bottom:1px solid #ffffff18;padding-bottom:25px}.stats strong{display:block;font-size:21px;margin-top:6px}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:14px}th{font-weight:400;color:#aeb0cb;font-size:12px;padding:17px 0 10px}td{padding:10px 0;border-top:1px solid #ffffff0f}td:first-child,th:first-child{text-align:left;color:#bfc0d8}td:last-child,th:last-child{text-align:right}.win{color:#bdff74}.chip{display:inline-grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#423575;color:#eee6ff;font-weight:bold}
+.scroll{max-height:338px;overflow:auto}footer{color:#979ab9;font-size:12px}dialog{max-width:min(410px,90%);color:white;padding:30px}dialog::backdrop{background:#050719bf}dialog p{margin:20px 0}#error{color:#ffbbbe;margin-top:10px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}main{max-width:650px}.hero{min-height:225px}.panel,aside{padding:21px}.layout{margin-top:20px}}
+@media(max-width:500px){.hero{padding:25px 5%;min-height:204px}.hero p{font-size:13px}.choices button{font-size:16px}.choices{gap:17px 12px}h2{font-size:17px}.tag{font-size:9px}.logo{font-size:21px}.small{padding:9px 12px}h1{font-size:32px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main>
+<header><div class="logo"><i>✦</i>Lucky Draw</div><button class="small" id="help">How to play</button></header>
+<div class="layout">
+<section>
+<div class="hero"><div class="copy" aria-live="polite"><div class="tag" id="tag">✦ &nbsp; +100 per match</div><h1 id="title">Pick your<br>lucky number.</h1><p id="sub">Match the draw to win 100 points.</p></div>
+<div class="orbit"><span class="star">✦</span><div class="ball" id="orb"><b id="number">?</b></div><span class="star">✦</span></div></div>
+<div class="panel"><div class="row"><h2>Choose one number</h2><button id="lucky">⚄ &nbsp;Quick pick</button></div>
+<div id="choices" class="choices"></div>
+<button id="play" class="primary">Draw number &nbsp; →</button>
+<div id="error" role="alert"></div></div>
+</section>
+<aside><div class="row"><label>My points</label><button class="small" id="refresh" aria-label="Refresh stats">↻</button></div>
+<div id="points">—</div>
+<div class="stats"><div><small>Rounds</small><strong id="rounds">—</strong></div><div><small>Wins</small><strong id="wins">—</strong></div><div><small>Win rate</small><strong id="rate">—</strong></div></div>
+<div class="row"><h2>My draw history</h2><small>Latest 50</small></div>
+<div class="scroll"><table><thead><tr><th>Round</th><th>Pick</th><th>Draw</th><th>Points</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+</aside></div>
+<footer><span>Lucky Draw · Chen Weiss</span><span><span id="profile">Connecting…</span></span></footer>
+<dialog id="rules"><h2>How to play</h2><p>Pick a number from 1 to 10 or use Quick pick. Press Draw number. The server draws one number. A match earns 100 points, otherwise 0. Each draw has a 1 in 10 chance of a match.</p><p>Your score follows this browser profile via a cookie. Clearing cookies loses access. Use a different browser profile for another player. No cash or prizes.</p><form method="dialog"><button class="primary">Got it</button></form></dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let profile='',storageKey='',pending=null,pick=7,busy=false,rev=0;
+$('help').onclick=()=>$('rules').showModal();
+function select(n){
+ pick=n;
+ [...$('choices').children].forEach((b,i)=>b.setAttribute('aria-pressed',i+1===pick));
+}
+for(let i=1;i<=10;i++){
+ const b=document.createElement('button');
+ b.className='ball';b.innerHTML='<b>'+i+'</b>';b.onclick=()=>select(i);$('choices').append(b);
+}
+$('lucky').onclick=()=>select(1+Math.floor(Math.random()*10));
+function controls(){
+ for(const b of document.querySelectorAll('.choices button,#lucky'))b.disabled=busy||!!pending;
+ $('play').disabled=$('refresh').disabled=busy||!profile;
+ $('play').textContent=busy?'Drawing…':pending?'Retry same round ↻':'Draw number  →';
+}
+async function api(path,options){
+ const r=await fetch('/api/game/'+path,{cache:'no-store',signal:AbortSignal.timeout(9000),...options,headers:{...options?.headers,...(profile?{'X-Profile':profile}:{})}});
+ if(r.status===401){profile='';controls();$('historyRows').replaceChildren();for(const k of ['points','rounds','wins','rate'])$(k).textContent='—';$('profile').textContent='Enable cookies and reload';}
+ if(!r.ok)throw new Error(String(r.status));
+ return r.json();
+}
+async function refresh(){
+ const id=++rev;
+ try{
+ const [s,h]=await Promise.all([api('stats'),api('history')]);
+ if(id!==rev)return;
+ for(const key of ['points','rounds','wins'])$(key).textContent=s[key].toLocaleString('en-US');
+ $('rate').textContent=(s.rounds?100*s.wins/s.rounds:0).toFixed(1)+'%';
+ $('historyRows').replaceChildren();
+ h.forEach((r,i)=>{
+ const row=$('historyRows').insertRow();row.title=r.roundId;
+ row.insertCell().textContent='#'+(s.rounds-i);
+ row.insertCell().textContent=r.selectedNumber;
+ const chip=document.createElement('span');chip.className='chip';chip.textContent=r.winningNumber;row.insertCell().append(chip);
+ const cell=row.insertCell();cell.textContent='+'+r.points;if(r.isWinner)cell.className='win';
+ });
+ if(!h.length){const c=$('historyRows').insertRow().insertCell();c.colSpan=4;c.textContent='Your first draw will appear here.'}
+ }catch{if(id===rev)$('error').textContent='Stats unavailable. Check the server and refresh ↻.'}
+}
+$('refresh').onclick=()=>{$('error').textContent='';refresh()};
+$('play').onclick=async()=>{
+ if(busy||!profile)return;
+ pending??={number:pick,roundId:crypto.randomUUID()};
+ sessionStorage.setItem(storageKey,JSON.stringify(pending));
+ busy=true;controls();$('error').textContent='';$('number').textContent='?';$('orb').classList.add('spinning');
+ try{
+ const [r]=await Promise.all([api('play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pending)}),new Promise(resolve=>setTimeout(resolve,850))]);
+ pending=null;sessionStorage.removeItem(storageKey);
+ $('number').textContent=r.winningNumber;
+ $('tag').textContent=r.isWinner?'✦  +100 POINTS':'DRAW COMPLETE';
+ $('title').textContent=r.isWinner?'You won!':'No match';
+ $('sub').textContent='You picked '+r.selectedNumber+'. The draw was '+r.winningNumber+'.';
+ $('orb').classList.remove('spinning');
+ await refresh();
+ }catch(e){
+ if(['409','400'].includes(e.message)){pending=null;sessionStorage.removeItem(storageKey);$('error').textContent='Round rejected. Start a new draw.'}
+ else $('error').textContent='No confirmation. Retry to check this same round.';
+ }finally{busy=false;controls();$('orb').classList.remove('spinning')}
+};
+async function start(){
+ select(pick);controls();
+ try{
+ const connect=()=>api('profile',{method:'POST'});
+ const data=await (navigator.locks?navigator.locks.request('lucky-profile',connect):connect());
+ profile=data.profile;
+ $('profile').textContent='Player · '+profile;
+ storageKey='draw:'+profile;
+ pending=JSON.parse(sessionStorage.getItem(storageKey)||'null');
+ select(pending?.number||7);controls();await refresh();
+ }catch{$('error').textContent='Could not connect. Check the server and reload.'}
+}
+start();
+</script></html>

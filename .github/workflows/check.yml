@@ -1,0 +1,29 @@
+name: Lucky Draw checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "DB_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+      - run: docker compose up -d --build
+      - run: docker compose run --rm --no-deps verify
+      - run: |
+          docker compose stop redis
+          docker compose run --rm --no-deps verify python /verify.py --offline
+      - name: Package tested image on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker save luckydraw-api:demo | gzip > lucky-api.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: lucky-api
+          path: lucky-api.tar.gz
+          retention-days: 7
+      - if: failure()
+        run: docker compose logs api
+      - if: always()
+        run: docker compose down

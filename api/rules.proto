@@ -1,0 +1,6 @@
+syntax = "proto3";
+package lucky;
+option csharp_namespace = "LuckyDraw.Api";
+service Rules { rpc GetRules (RulesRequest) returns (RulesReply); }
+message RulesRequest {}
+message RulesReply { int32 minimum = 1; int32 maximum = 2; int32 win_points = 3; }
